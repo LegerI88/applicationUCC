@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Évaluation — Les Unités Commerciales</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Nunito:wght@400;600;700;800&family=Fira+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#18181b;--ink-soft:#3f3f46;--ink-muted:#71717a;--paper:#fafaf9;--paper-warm:#f5f3ef;--accent:#1d4ed8;--accent-light:#dbeafe;--gold:#b45309;--gold-light:#fef3c7;--coral:#be123c;--coral-light:#ffe4e6;--teal:#0f766e;--teal-light:#ccfbf1;--border:#d4d4d8;--border-strong:#a1a1aa;--shadow:0 1px 3px rgba(0,0,0,.08),0 4px 16px rgba(0,0,0,.06);}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Nunito',sans-serif;background:var(--paper-warm);color:var(--ink);min-height:100vh;}
+#setup-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:32px 16px;background:var(--paper-warm);}
+.setup-card{background:white;border-radius:20px;padding:48px 52px;max-width:580px;width:100%;box-shadow:0 8px 48px rgba(0,0,0,.12);border:1px solid var(--border);}
+.setup-eyebrow{font-family:'Fira Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:10px;}
+.setup-title{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;color:var(--ink);line-height:1.15;margin-bottom:8px;}
+.setup-sub{font-size:14px;color:var(--ink-muted);margin-bottom:36px;line-height:1.6;}
+.form-group{margin-bottom:20px;}
+.form-label{display:block;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink-soft);margin-bottom:7px;}
+.form-input{width:100%;border:2px solid var(--border);border-radius:10px;padding:11px 16px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--ink);background:var(--paper);transition:border-color .18s;outline:none;}
+.form-input:focus{border-color:var(--accent);background:white;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.enseigne-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:8px;}
+.enseigne-chip{border:2px solid var(--border);border-radius:8px;padding:7px 6px;font-size:12px;font-weight:700;color:var(--ink-soft);cursor:pointer;text-align:center;transition:all .15s;background:var(--paper);}
+.enseigne-chip:hover,.enseigne-chip.selected{border-color:var(--accent);color:var(--accent);background:var(--accent-light);}
+.hint{font-size:11px;color:var(--ink-muted);margin-top:4px;}
+.btn-launch{width:100%;margin-top:28px;background:var(--accent);color:white;border:none;border-radius:12px;padding:15px;font-family:'Nunito',sans-serif;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:.5px;transition:background .18s,transform .1s;box-shadow:0 4px 14px rgba(29,78,216,.3);}
+.btn-launch:hover{background:#1e40af;transform:translateY(-1px);}
+#eval-screen{display:none;}
+.topbar{position:sticky;top:0;z-index:50;background:white;border-bottom:2px solid var(--border);padding:10px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 2px 12px rgba(0,0,0,.06);}
+.topbar-left{display:flex;align-items:center;gap:14px;}
+.topbar-badge{background:var(--accent);color:white;border-radius:8px;padding:4px 12px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;}
+.topbar-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:700;}
+.topbar-enseigne{font-size:12px;color:var(--ink-muted);font-weight:600;}
+.topbar-score{background:var(--gold-light);border:2px solid var(--gold);border-radius:12px;padding:6px 20px;font-size:18px;font-weight:800;color:var(--gold);font-family:'Fira Mono',monospace;min-width:110px;text-align:center;}
+.topbar-actions{display:flex;gap:10px;}
+.btn-pdf{background:var(--ink);color:white;border:none;border-radius:8px;padding:8px 18px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:background .15s;}
+.btn-pdf:hover{background:var(--accent);}
+.btn-reset{background:transparent;color:var(--ink-muted);border:2px solid var(--border);border-radius:8px;padding:8px 14px;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;}
+.btn-reset:hover{border-color:var(--coral);color:var(--coral);}
+.eval-body{max-width:860px;margin:0 auto;padding:28px 20px 60px;}
+.fiche-header{background:white;border-radius:14px;border:2px solid var(--border);overflow:hidden;margin-bottom:24px;box-shadow:var(--shadow);}
+.fiche-banner{background:linear-gradient(120deg,var(--ink) 0%,#2d3748 100%);padding:22px 28px;display:flex;justify-content:space-between;align-items:center;}
+.fiche-banner h2{font-family:'Playfair Display',serif;font-size:22px;font-weight:900;color:white;margin-bottom:2px;}
+.fiche-sub{font-size:12px;color:rgba(255,255,255,.6);}
+.fiche-note-box{background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.25);border-radius:10px;padding:10px 20px;text-align:center;}
+.note-val{font-family:'Fira Mono',monospace;font-size:28px;font-weight:700;color:#FFD700;line-height:1;}
+.note-label{font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px;margin-top:2px;}
+.fiche-meta{padding:16px 28px;display:grid;grid-template-columns:repeat(4,1fr);gap:0;}
+.fiche-meta-item{padding:10px 14px;border-right:1px solid var(--border);}
+.fiche-meta-item:last-child{border-right:none;}
+.meta-label{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--ink-muted);font-weight:700;margin-bottom:3px;}
+.meta-val{font-size:13px;font-weight:800;color:var(--ink);}
+.partie{background:white;border-radius:14px;border:2px solid var(--border);overflow:hidden;margin-bottom:20px;box-shadow:var(--shadow);}
+.partie-header{padding:14px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--border);}
+.partie-header-left{display:flex;align-items:center;gap:12px;}
+.partie-num{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:white;flex-shrink:0;}
+.partie-title{font-size:14px;font-weight:800;color:var(--ink);}
+.partie-subtitle{font-size:11px;color:var(--ink-muted);margin-top:1px;}
+.partie-pts{font-family:'Fira Mono',monospace;font-size:12px;color:var(--ink-muted);background:var(--paper-warm);border:1px solid var(--border);border-radius:6px;padding:4px 10px;white-space:nowrap;}
+.partie-body{padding:20px 22px;}
+.question{margin-bottom:20px;padding-bottom:20px;border-bottom:1px dashed var(--border);}
+.question:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.question-top{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;}
+.q-num{width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:white;flex-shrink:0;margin-top:1px;}
+.q-text{font-size:13.5px;font-weight:700;color:var(--ink);line-height:1.5;flex:1;}
+.q-pts{font-family:'Fira Mono',monospace;font-size:11px;color:var(--gold);background:var(--gold-light);border:1px solid #fcd34d;border-radius:5px;padding:2px 8px;white-space:nowrap;flex-shrink:0;margin-top:2px;}
+.q-context{font-size:12px;color:var(--ink-muted);font-style:italic;margin-bottom:10px;padding:8px 12px;background:var(--paper-warm);border-left:3px solid var(--border-strong);border-radius:0 6px 6px 0;}
+.answer-line{display:block;width:100%;border:none;border-bottom:1.5px solid #d4d4d8;background:transparent;font-family:'Nunito',sans-serif;font-size:13px;color:var(--ink);padding:6px 4px;margin-bottom:8px;outline:none;}
+.answer-line:focus{border-bottom-color:var(--accent);}
+.answer-textarea{width:100%;border:1.5px solid var(--border);border-radius:8px;background:var(--paper);font-family:'Nunito',sans-serif;font-size:13px;color:var(--ink);padding:10px 14px;resize:vertical;min-height:72px;outline:none;margin-top:6px;}
+.answer-textarea:focus{border-color:var(--accent);background:white;}
+.bareme-zone{background:var(--gold-light);border:1.5px solid #fcd34d;border-radius:10px;padding:12px 16px;margin-top:10px;}
+.bareme-zone-header{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);margin-bottom:8px;}
+.note-stepper{display:flex;align-items:center;}
+.stepper-btn{width:30px;height:30px;border:2px solid var(--gold);background:white;color:var(--gold);font-size:16px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.stepper-btn:first-child{border-radius:6px 0 0 6px;}
+.stepper-btn:last-child{border-radius:0 6px 6px 0;}
+.stepper-btn:hover{background:var(--gold);color:white;}
+.stepper-val{width:52px;height:30px;border:2px solid var(--gold);border-left:none;border-right:none;background:white;font-family:'Fira Mono',monospace;font-size:14px;font-weight:700;color:var(--gold);text-align:center;outline:none;}
+.bareme-elems{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px;}
+.bareme-hint{font-size:11px;color:var(--gold);flex:1;font-style:italic;}
+.obs-input{width:100%;border:none;border-bottom:1.5px dashed #fcd34d;background:transparent;font-family:'Nunito',sans-serif;font-size:12px;color:var(--gold);padding:4px 0;outline:none;margin-top:6px;}
+.obs-input::placeholder{color:#d97706;opacity:.5;}
+.qcm-options{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
+.qcm-option{display:flex;align-items:center;gap:10px;padding:9px 14px;border:2px solid var(--border);border-radius:9px;cursor:pointer;transition:all .15s;background:var(--paper);}
+.qcm-option:hover{border-color:var(--accent);background:var(--accent-light);}
+.qcm-option input[type="radio"]{accent-color:var(--accent);width:16px;height:16px;}
+.qcm-option label{font-size:13px;cursor:pointer;font-weight:600;color:var(--ink);}
+.relier-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;}
+.relier-table th{background:var(--ink);color:white;padding:7px 12px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;}
+.relier-table td{padding:7px 12px;border:1px solid var(--border);vertical-align:middle;}
+.relier-table tr:nth-child(odd) td:first-child{background:#eff6ff;}
+.relier-table tr:nth-child(even) td:first-child{background:white;}
+.relier-select{width:100%;border:none;border-bottom:2px solid var(--accent);background:transparent;font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;color:var(--accent);padding:2px 4px;outline:none;cursor:pointer;}
+.obs-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;}
+.obs-table th{background:var(--teal);color:white;padding:8px 12px;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left;}
+.obs-table td{padding:6px 10px;border:1px solid var(--border);vertical-align:middle;}
+.obs-table tr:nth-child(odd) td{background:#f0fdfa;}
+.obs-table tr:nth-child(even) td{background:white;}
+.obs-table td:first-child{font-weight:700;color:var(--teal);width:160px;}
+.obs-input-cell{width:100%;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:12px;color:var(--ink);outline:none;padding:2px;border-bottom:1px solid #d1d5db;}
+.vf-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12.5px;}
+.vf-table th{padding:8px 12px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;font-weight:700;}
+.vf-table th:first-child{text-align:left;background:var(--ink);color:white;}
+.vf-table th.th-v{background:var(--teal);color:white;width:60px;text-align:center;}
+.vf-table th.th-f{background:var(--coral);color:white;width:60px;text-align:center;}
+.vf-table td{padding:7px 12px;border:1px solid var(--border);}
+.vf-table tr:nth-child(odd) td:first-child{background:#f8fafc;}
+.vf-table td.cb-cell{text-align:center;}
+.vf-table td.cb-cell input{accent-color:var(--accent);width:15px;height:15px;cursor:pointer;}
+.synthese-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px;}
+.synthese-table th{background:var(--accent);color:white;padding:8px 12px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.synthese-table td{padding:6px 10px;border:1px solid var(--border);vertical-align:middle;}
+.synthese-table tr:nth-child(odd) td{background:var(--accent-light);}
+.synthese-table tr:nth-child(even) td{background:white;}
+.fill-cell{width:100%;border:none;background:transparent;font-family:'Nunito',sans-serif;font-size:12px;outline:none;border-bottom:1px dashed var(--border-strong);padding:2px 4px;}
+.bilan-card{background:white;border-radius:14px;border:2px solid var(--border);overflow:hidden;margin-bottom:20px;box-shadow:var(--shadow);}
+.bilan-header{background:var(--gold-light);border-bottom:2px solid #fcd34d;padding:14px 22px;display:flex;align-items:center;gap:12px;}
+.bilan-header h3{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;color:var(--gold);}
+.bilan-body{padding:20px 22px;}
+.score-breakdown{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px;}
+.score-item{border:2px solid var(--border);border-radius:10px;padding:12px 14px;text-align:center;}
+.si-label{font-size:11px;color:var(--ink-muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;}
+.si-score{font-family:'Fira Mono',monospace;font-size:20px;font-weight:700;color:var(--ink);margin:4px 0;}
+.si-max{font-size:11px;color:var(--ink-muted);}
+.note-finale-box{background:linear-gradient(135deg,var(--ink) 0%,#374151 100%);border-radius:12px;padding:20px 24px;display:flex;align-items:center;justify-content:space-between;}
+.nf-label{font-size:12px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1.5px;font-weight:700;}
+.nf-note{font-family:'Fira Mono',monospace;font-size:42px;font-weight:700;color:#FFD700;line-height:1;margin:6px 0;}
+.nf-mention{font-size:13px;color:rgba(255,255,255,.7);font-weight:600;}
+.appreciation-input{width:100%;border:2px solid #fcd34d;border-radius:8px;background:white;font-family:'Nunito',sans-serif;font-size:13px;color:var(--ink);padding:10px 14px;outline:none;resize:none;min-height:60px;margin-top:14px;}
+.mention-insuf{color:var(--coral)!important;}
+.mention-passable{color:var(--gold)!important;}
+.mention-ab{color:var(--teal)!important;}
+.mention-bien{color:var(--accent)!important;}
+.mention-tbien{color:#7c3aed!important;}
+@media print{
+body{background:white;font-size:11px;}
+.topbar,.btn-pdf,.btn-reset{display:none!important;}
+.eval-body{padding:0;max-width:100%;}
+.partie,.fiche-header,.bilan-card{box-shadow:none;page-break-inside:avoid;border:1.5px solid #ccc;margin-bottom:14px;border-radius:8px;}
+.fiche-banner,.partie-header,.partie-num,.q-num,.bareme-zone,.vf-table th,.relier-table th,.obs-table th,.synthese-table th,.note-finale-box,.bilan-header{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.answer-line,.answer-textarea,.fill-cell,.obs-input-cell{border-bottom:1px solid #999!important;background:transparent!important;}
+@page{margin:12mm 14mm;}
+}
+</style>
+</head>
+<body>
+
+<div id="setup-screen">
+  <div class="setup-card">
+    <div class="setup-eyebrow">Éco-Gestion · 2de Bac Pro</div>
+    <h1 class="setup-title">Évaluation<br>Unités Commerciales</h1>
+    <p class="setup-sub">Configurez l'évaluation. Elle s'adapte automatiquement à l'enseigne choisie et inclut un barème interactif sur 20 points.</p>
+
+    <div class="form-group">
+      <label class="form-label">Enseignant(e)</label>
+      <input type="text" class="form-input" id="cfg-enseignant" value="LEGER Isabelle">
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Classe</label>
+        <input type="text" class="form-input" id="cfg-classe" value="2de Bac Pro">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Date</label>
+        <input type="date" class="form-input" id="cfg-date">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Enseigne étudiée</label>
+      <div class="enseigne-grid">
+        <div class="enseigne-chip" onclick="selectEnseigne('Franprix')">Franprix</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Casino')">Casino</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Cdiscount')">Cdiscount</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Carrefour')">Carrefour</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Leclerc')">Leclerc</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Lidl')">Lidl</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Amazon')">Amazon</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('FNAC')">FNAC</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Decathlon')">Decathlon</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Zara')">Zara</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Sephora')">Sephora</div>
+        <div class="enseigne-chip" onclick="selectEnseigne('Autre')">Autre…</div>
+      </div>
+      <input type="text" class="form-input" id="cfg-enseigne" placeholder="Ou tapez librement le nom de l'enseigne" style="margin-top:8px;">
+      <p class="hint">💡 Cliquez sur une enseigne ci-dessus ou tapez directement dans le champ.</p>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Durée</label>
+      <select class="form-input" id="cfg-duree">
+        <option>45 minutes</option>
+        <option selected>1 heure</option>
+        <option>1h30</option>
+        <option>2 heures</option>
+      </select>
+    </div>
+
+    <button class="btn-launch" onclick="lancerEval()">Générer l'évaluation →</button>
+  </div>
+</div>
+
+<div id="eval-screen">
+  <div class="topbar no-print">
+    <div class="topbar-left">
+      <span class="topbar-badge">Éval · UC</span>
+      <div>
+        <div class="topbar-title">Les Unités Commerciales</div>
+        <div class="topbar-enseigne" id="bar-enseigne">—</div>
+      </div>
+    </div>
+    <div class="topbar-score" id="bar-score">— / 20</div>
+    <div class="topbar-actions">
+      <button class="btn-pdf" onclick="window.print()">⬇️ Enregistrer en PDF</button>
+      <button class="btn-reset" onclick="resetEval()">↩ Nouvelle éval</button>
+    </div>
+  </div>
+
+  <div class="eval-body">
+
+    <!-- FICHE -->
+    <div class="fiche-header">
+      <div class="fiche-banner">
+        <div>
+          <h2>Évaluation — Les Unités Commerciales</h2>
+          <div class="fiche-sub" id="fiche-enseigne-label">Enseigne : —</div>
+        </div>
+        <div class="fiche-note-box">
+          <div class="note-val" id="fiche-note">— / 20</div>
+          <div class="note-label">Note finale</div>
+        </div>
+      </div>
+      <div class="fiche-meta">
+        <div class="fiche-meta-item">
+          <div class="meta-label">Élève</div>
+          <div class="meta-val"><input type="text" style="border:none;border-bottom:1.5px solid #d4d4d8;background:transparent;font-family:'Nunito',sans-serif;font-size:13px;font-weight:800;outline:none;width:100%;" placeholder="Nom Prénom"></div>
+        </div>
+        <div class="fiche-meta-item"><div class="meta-label">Classe</div><div class="meta-val" id="fiche-classe">—</div></div>
+        <div class="fiche-meta-item"><div class="meta-label">Date</div><div class="meta-val" id="fiche-date">—</div></div>
+        <div class="fiche-meta-item"><div class="meta-label">Durée</div><div class="meta-val" id="fiche-duree">—</div></div>
+      </div>
+    </div>
+
+    <!-- PARTIE 1 -->
+    <div class="partie">
+      <div class="partie-header" style="background:#eff6ff;">
+        <div class="partie-header-left">
+          <div class="partie-num" style="background:var(--accent);">1</div>
+          <div><div class="partie-title">Identifier l'unité commerciale</div><div class="partie-subtitle">Type, format et localisation de l'enseigne étudiée</div></div>
+        </div>
+        <div class="partie-pts">6 points</div>
+      </div>
+      <div class="partie-body">
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--accent);">1</div>
+            <div class="q-text">Complétez la carte d'identité de l'enseigne <span class="dyn-enseigne" style="color:var(--accent);font-style:italic;"></span>.</div>
+            <div class="q-pts">3 pts</div>
+          </div>
+          <table class="relier-table">
+            <thead><tr><th style="width:200px;">Critère</th><th>Réponse de l'élève</th></tr></thead>
+            <tbody>
+              <tr><td>Nom de l'enseigne</td><td><input type="text" class="answer-line" style="display:inline;width:100%;margin:0;" placeholder="…"></td></tr>
+              <tr><td>Groupe d'appartenance</td><td><input type="text" class="answer-line" style="display:inline;width:100%;margin:0;" placeholder="…"></td></tr>
+              <tr><td>Type d'UC</td><td><select class="relier-select"><option value="">Choisir…</option><option>UC physique — Hypermarché</option><option>UC physique — Supermarché</option><option>UC physique — Supérette / proximité</option><option>UC physique — Hard-discount</option><option>UC physique — GSS</option><option>UC virtuelle — Pure player</option><option>UC phygitale</option></select></td></tr>
+              <tr><td>Localisation / zone</td><td><input type="text" class="answer-line" style="display:inline;width:100%;margin:0;" placeholder="Centre-ville, ZC, internet…"></td></tr>
+              <tr><td>Surface de vente</td><td><input type="text" class="answer-line" style="display:inline;width:100%;margin:0;" placeholder="Ex : 800 m² / non applicable"></td></tr>
+              <tr><td>Cible clientèle</td><td><input type="text" class="answer-line" style="display:inline;width:100%;margin:0;" placeholder="Ex : familles, actifs urbains…"></td></tr>
+            </tbody>
+          </table>
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q1</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="3" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt par réponse juste (6 critères × 0,5 pt)</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--accent);">2</div>
+            <div class="q-text">Définissez en une phrase le type d'UC auquel appartient <span class="dyn-enseigne" style="color:var(--accent);font-style:italic;"></span>. Justifiez avec un argument concret tiré de vos observations.</div>
+            <div class="q-pts">2 pts</div>
+          </div>
+          <input type="text" class="answer-line" placeholder="Définition du type d'UC :">
+          <input type="text" class="answer-line" placeholder="Justification :">
+          <input type="text" class="answer-line" placeholder="">
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q2</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="2" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">1 pt définition correcte + 1 pt justification pertinente</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--accent);">3</div>
+            <div class="q-text">Quelle est la zone de chalandise de <span class="dyn-enseigne" style="color:var(--accent);font-style:italic;"></span> ? Justifiez.</div>
+            <div class="q-pts">1 pt</div>
+          </div>
+          <div class="qcm-options">
+            <div class="qcm-option"><input type="radio" name="q3z" id="z1"><label for="z1">Locale (moins de 5 km)</label></div>
+            <div class="qcm-option"><input type="radio" name="q3z" id="z2"><label for="z2">Régionale (département / région)</label></div>
+            <div class="qcm-option"><input type="radio" name="q3z" id="z3"><label for="z3">Nationale (France entière)</label></div>
+            <div class="qcm-option"><input type="radio" name="q3z" id="z4"><label for="z4">Internationale</label></div>
+          </div>
+          <input type="text" class="answer-line" placeholder="Justification :" style="margin-top:8px;">
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q3</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="1" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt choix correct + 0,5 pt justification</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PARTIE 2 -->
+    <div class="partie">
+      <div class="partie-header" style="background:#f0fdf4;">
+        <div class="partie-header-left">
+          <div class="partie-num" style="background:var(--teal);">2</div>
+          <div><div class="partie-title">Analyser l'unité commerciale</div><div class="partie-subtitle">Offre, facteurs d'ambiance et stratégie commerciale</div></div>
+        </div>
+        <div class="partie-pts">7 points</div>
+      </div>
+      <div class="partie-body">
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--teal);">4</div>
+            <div class="q-text">Décrivez l'offre commerciale de <span class="dyn-enseigne" style="color:var(--teal);font-style:italic;"></span> en complétant le tableau.</div>
+            <div class="q-pts">2 pts</div>
+          </div>
+          <table class="obs-table">
+            <thead><tr><th>Élément de l'offre</th><th>Description observée</th></tr></thead>
+            <tbody>
+              <tr><td>Familles de produits / services</td><td><input type="text" class="obs-input-cell" placeholder="…"></td></tr>
+              <tr><td>Niveau de gamme</td><td><input type="text" class="obs-input-cell" placeholder="Entrée / milieu / haut de gamme…"></td></tr>
+              <tr><td>Marques présentes</td><td><input type="text" class="obs-input-cell" placeholder="MDD, nationales, luxe…"></td></tr>
+              <tr><td>Services associés</td><td><input type="text" class="obs-input-cell" placeholder="Livraison, carte fidélité, SAV…"></td></tr>
+            </tbody>
+          </table>
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q4</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="2" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt par ligne correctement complétée</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--teal);">5</div>
+            <div class="q-text">Identifiez et analysez les facteurs d'ambiance de <span class="dyn-enseigne" style="color:var(--teal);font-style:italic;"></span>.</div>
+            <div class="q-pts">2 pts</div>
+          </div>
+          <p class="q-context">Si l'enseigne est un pure player : analysez les facteurs d'ambiance du site web (design, couleurs, ergonomie, navigation, sons éventuels).</p>
+          <table class="obs-table">
+            <thead><tr><th style="width:150px;">Facteur d'ambiance</th><th>Observation</th><th>Effet sur le client</th></tr></thead>
+            <tbody>
+              <tr><td>Visuel / éclairage</td><td><input type="text" class="obs-input-cell" placeholder="…"></td><td><input type="text" class="obs-input-cell" placeholder="…"></td></tr>
+              <tr><td>Sonore / musical</td><td><input type="text" class="obs-input-cell" placeholder="…"></td><td><input type="text" class="obs-input-cell" placeholder="…"></td></tr>
+              <tr><td>Olfactif</td><td><input type="text" class="obs-input-cell" placeholder="…"></td><td><input type="text" class="obs-input-cell" placeholder="…"></td></tr>
+              <tr><td>Spatial / agencement</td><td><input type="text" class="obs-input-cell" placeholder="…"></td><td><input type="text" class="obs-input-cell" placeholder="…"></td></tr>
+            </tbody>
+          </table>
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q5</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="2" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt par facteur correctement observé et analysé</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--teal);">6</div>
+            <div class="q-text">Vrai ou Faux ? Cochez la bonne case pour chaque affirmation concernant <span class="dyn-enseigne" style="color:var(--teal);font-style:italic;"></span>.</div>
+            <div class="q-pts">1,5 pt</div>
+          </div>
+          <p class="q-context">Adaptez vos réponses à l'enseigne étudiée. Certaines affirmations peuvent être vraies pour une enseigne et fausses pour une autre.</p>
+          <table class="vf-table">
+            <thead><tr><th>Affirmation</th><th class="th-v">Vrai</th><th class="th-f">Faux</th></tr></thead>
+            <tbody>
+              <tr><td>L'enseigne dispose d'au moins un magasin physique.</td><td class="cb-cell"><input type="radio" name="vfa" value="v"></td><td class="cb-cell"><input type="radio" name="vfa" value="f"></td></tr>
+              <tr><td>La zone de chalandise est limitée à un périmètre géographique précis.</td><td class="cb-cell"><input type="radio" name="vfb" value="v"></td><td class="cb-cell"><input type="radio" name="vfb" value="f"></td></tr>
+              <tr><td>L'enseigne propose une vente en ligne (site e-commerce ou application).</td><td class="cb-cell"><input type="radio" name="vfc" value="v"></td><td class="cb-cell"><input type="radio" name="vfc" value="f"></td></tr>
+            </tbody>
+          </table>
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q6</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="1.5" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt par bonne réponse justifiée</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--teal);">7</div>
+            <div class="q-text">Quelle est la stratégie de fidélisation de <span class="dyn-enseigne" style="color:var(--teal);font-style:italic;"></span> ? Décrivez-la et évaluez son efficacité.</div>
+            <div class="q-pts">1,5 pt</div>
+          </div>
+          <input type="text" class="answer-line" placeholder="Outil / programme de fidélité :">
+          <input type="text" class="answer-line" placeholder="Description (fonctionnement) :">
+          <input type="text" class="answer-line" placeholder="Évaluation de l'efficacité :">
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q7</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="1.5" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt identification + 0,5 pt description + 0,5 pt analyse</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PARTIE 3 -->
+    <div class="partie">
+      <div class="partie-header" style="background:#faf5ff;">
+        <div class="partie-header-left">
+          <div class="partie-num" style="background:#7c3aed;">3</div>
+          <div><div class="partie-title">Dimension numérique et phygitale</div><div class="partie-subtitle">Outils digitaux, e-commerce et intégration phygitale</div></div>
+        </div>
+        <div class="partie-pts">4 points</div>
+      </div>
+      <div class="partie-body">
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:#7c3aed;">8</div>
+            <div class="q-text"><span class="dyn-enseigne" style="color:#7c3aed;font-style:italic;"></span> peut-elle être qualifiée de phygitale ? Justifiez en citant des outils numériques observés ou connus.</div>
+            <div class="q-pts">2 pts</div>
+          </div>
+          <div class="qcm-options">
+            <div class="qcm-option"><input type="radio" name="q8ph" id="ph1"><label for="ph1">Oui — elle intègre des outils numériques dans son espace physique (UC phygitale).</label></div>
+            <div class="qcm-option"><input type="radio" name="q8ph" id="ph2"><label for="ph2">Non — elle est uniquement physique, sans intégration numérique significative.</label></div>
+            <div class="qcm-option"><input type="radio" name="q8ph" id="ph3"><label for="ph3">Non applicable — c'est un pure player sans présence physique.</label></div>
+          </div>
+          <input type="text" class="answer-line" placeholder="Exemple d'outil numérique 1 :" style="margin-top:10px;">
+          <input type="text" class="answer-line" placeholder="Exemple d'outil numérique 2 :">
+          <input type="text" class="answer-line" placeholder="Impact sur l'expérience client :">
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q8</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="2" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt choix + 0,5 pt ex.1 + 0,5 pt ex.2 + 0,5 pt impact client</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:#7c3aed;">9</div>
+            <div class="q-text">Comparez <span class="dyn-enseigne" style="color:#7c3aed;font-style:italic;"></span> avec un autre type d'UC de votre choix.</div>
+            <div class="q-pts">2 pts</div>
+          </div>
+          <table class="synthese-table">
+            <thead>
+              <tr>
+                <th style="width:150px;">Critère</th>
+                <th><span class="dyn-enseigne"></span></th>
+                <th>Autre UC : <input type="text" class="fill-cell" placeholder="Nom…" style="color:white;border-bottom-color:rgba(255,255,255,.4);"></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Type d'UC</strong></td><td><input type="text" class="fill-cell" placeholder="…"></td><td><input type="text" class="fill-cell" placeholder="…"></td></tr>
+              <tr><td><strong>Zone de chalandise</strong></td><td><input type="text" class="fill-cell" placeholder="…"></td><td><input type="text" class="fill-cell" placeholder="…"></td></tr>
+              <tr><td><strong>Accès client</strong></td><td><input type="text" class="fill-cell" placeholder="…"></td><td><input type="text" class="fill-cell" placeholder="…"></td></tr>
+              <tr><td><strong>Facteurs d'ambiance</strong></td><td><input type="text" class="fill-cell" placeholder="…"></td><td><input type="text" class="fill-cell" placeholder="…"></td></tr>
+              <tr><td><strong>Avantage principal</strong></td><td><input type="text" class="fill-cell" placeholder="…"></td><td><input type="text" class="fill-cell" placeholder="…"></td></tr>
+            </tbody>
+          </table>
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q9</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="2" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,4 pt par ligne correctement comparée (5 critères)</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PARTIE 4 -->
+    <div class="partie">
+      <div class="partie-header" style="background:#fff7ed;">
+        <div class="partie-header-left">
+          <div class="partie-num" style="background:var(--gold);">4</div>
+          <div><div class="partie-title">Synthèse et avis argumenté</div><div class="partie-subtitle">Bilan critique de l'unité commerciale étudiée</div></div>
+        </div>
+        <div class="partie-pts">3 points</div>
+      </div>
+      <div class="partie-body">
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--gold);">10</div>
+            <div class="q-text">Quels sont les 2 points forts et les 2 points faibles de <span class="dyn-enseigne" style="color:var(--gold);font-style:italic;"></span> en tant qu'UC ?</div>
+            <div class="q-pts">1,5 pt</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;">
+            <div style="border:2px solid #bbf7d0;border-radius:10px;padding:12px;">
+              <div style="font-size:11px;font-weight:800;color:var(--teal);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">✅ Points forts</div>
+              <input type="text" class="answer-line" placeholder="Point fort 1 :">
+              <input type="text" class="answer-line" placeholder="Point fort 2 :">
+            </div>
+            <div style="border:2px solid #fecaca;border-radius:10px;padding:12px;">
+              <div style="font-size:11px;font-weight:800;color:var(--coral);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">⚠️ Points faibles</div>
+              <input type="text" class="answer-line" placeholder="Point faible 1 :">
+              <input type="text" class="answer-line" placeholder="Point faible 2 :">
+            </div>
+          </div>
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q10</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="1.5" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">Réponses pertinentes et justifiées : jusqu'à 0,5 pt chacune</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+        <div class="question">
+          <div class="question-top">
+            <div class="q-num" style="background:var(--gold);">11</div>
+            <div class="q-text">Proposez une amélioration concrète pour <span class="dyn-enseigne" style="color:var(--gold);font-style:italic;"></span> afin d'améliorer son offre ou son expérience client. Justifiez en 3 à 4 lignes.</div>
+            <div class="q-pts">1,5 pt</div>
+          </div>
+          <textarea class="answer-textarea" placeholder="Votre proposition et justification…" rows="4"></textarea>
+          <div class="bareme-zone">
+            <div class="bareme-zone-header">📋 Barème enseignant — Q11</div>
+            <div class="bareme-elems">
+              <div class="note-stepper"><button class="stepper-btn" onclick="changeNote(this,-0.5)">−</button><input type="number" class="stepper-val" value="0" min="0" max="1.5" step="0.5" onchange="updateScores()"><button class="stepper-btn" onclick="changeNote(this,0.5)">+</button></div>
+              <div class="bareme-hint">0,5 pt proposition claire + 0,5 pt lien avec l'UC + 0,5 pt argumentation</div>
+            </div>
+            <input type="text" class="obs-input" placeholder="Observations…">
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- BILAN -->
+    <div class="bilan-card">
+      <div class="bilan-header">
+        <span style="font-size:20px;">🏆</span>
+        <h3>Récapitulatif — Barème sur 20 points</h3>
+      </div>
+      <div class="bilan-body">
+        <div class="score-breakdown">
+          <div class="score-item"><div class="si-label">Partie 1 — Identifier</div><div class="si-score" id="sc1">0</div><div class="si-max">/ 6 pts</div></div>
+          <div class="score-item"><div class="si-label">Partie 2 — Analyser</div><div class="si-score" id="sc2">0</div><div class="si-max">/ 7 pts</div></div>
+          <div class="score-item"><div class="si-label">Partie 3 — Numérique</div><div class="si-score" id="sc3">0</div><div class="si-max">/ 4 pts</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;">
+          <div class="score-item" style="display:flex;align-items:center;justify-content:space-between;padding:14px 18px;">
+            <div><div class="si-label">Partie 4 — Synthèse</div><div class="si-max">/ 3 pts</div></div>
+            <div class="si-score" id="sc4" style="font-size:24px;">0</div>
+          </div>
+          <div class="note-finale-box">
+            <div>
+              <div class="nf-label">Note finale</div>
+              <div class="nf-note" id="note-finale">0 / 20</div>
+              <div class="nf-mention" id="mention-finale">—</div>
+            </div>
+          </div>
+        </div>
+        <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink-muted);margin-bottom:6px;">Appréciation générale</div>
+        <textarea class="appreciation-input" placeholder="Appréciation de l'enseignant(e)…" rows="2"></textarea>
+        <div style="margin-top:16px;border:1px solid var(--border);border-radius:10px;overflow:hidden;">
+          <div style="background:var(--paper-warm);padding:8px 14px;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--ink-muted);border-bottom:1px solid var(--border);">Grille de mentions</div>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);font-size:11px;text-align:center;">
+            <div style="padding:8px;border-right:1px solid var(--border);"><div style="font-weight:700;color:var(--coral);">Insuffisant</div><div style="color:var(--ink-muted);">0 – 7,5</div></div>
+            <div style="padding:8px;border-right:1px solid var(--border);"><div style="font-weight:700;color:var(--gold);">Passable</div><div style="color:var(--ink-muted);">8 – 9,5</div></div>
+            <div style="padding:8px;border-right:1px solid var(--border);"><div style="font-weight:700;color:var(--teal);">Assez bien</div><div style="color:var(--ink-muted);">10 – 11,5</div></div>
+            <div style="padding:8px;border-right:1px solid var(--border);"><div style="font-weight:700;color:var(--accent);">Bien</div><div style="color:var(--ink-muted);">12 – 15,5</div></div>
+            <div style="padding:8px;"><div style="font-weight:700;color:#7c3aed;">Très bien</div><div style="color:var(--ink-muted);">16 – 20</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.getElementById('cfg-date').valueAsDate = new Date();
+
+function selectEnseigne(nom) {
+  document.querySelectorAll('.enseigne-chip').forEach(c => c.classList.remove('selected'));
+  const chip = [...document.querySelectorAll('.enseigne-chip')].find(c => c.textContent === nom);
+  if (chip) chip.classList.add('selected');
+  if (nom !== 'Autre') document.getElementById('cfg-enseigne').value = nom;
+  else { document.getElementById('cfg-enseigne').value = ''; document.getElementById('cfg-enseigne').focus(); }
+}
+
+function lancerEval() {
+  const enseigne = document.getElementById('cfg-enseigne').value.trim();
+  if (!enseigne) { alert('Veuillez saisir ou choisir une enseigne.'); return; }
+  const classe = document.getElementById('cfg-classe').value || '2de Bac Pro';
+  const duree = document.getElementById('cfg-duree').value;
+  const dateVal = document.getElementById('cfg-date').value;
+
+  document.querySelectorAll('.dyn-enseigne').forEach(el => el.textContent = enseigne);
+  document.getElementById('bar-enseigne').textContent = enseigne + ' — ' + classe;
+  document.getElementById('fiche-enseigne-label').textContent = 'Enseigne étudiée : ' + enseigne;
+  document.getElementById('fiche-classe').textContent = classe;
+  document.getElementById('fiche-duree').textContent = duree;
+  document.title = 'Évaluation UC — ' + enseigne;
+  if (dateVal) {
+    const d = new Date(dateVal);
+    document.getElementById('fiche-date').textContent = d.toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+  }
+  document.getElementById('setup-screen').style.display = 'none';
+  document.getElementById('eval-screen').style.display = 'block';
+  updateScores();
+}
+
+const baremes = [
+  {p:1,max:3},{p:1,max:2},{p:1,max:1},
+  {p:2,max:2},{p:2,max:2},{p:2,max:1.5},{p:2,max:1.5},
+  {p:3,max:2},{p:3,max:2},
+  {p:4,max:1.5},{p:4,max:1.5}
+];
+
+function getSteppers() { return document.querySelectorAll('.stepper-val'); }
+
+function changeNote(btn, delta) {
+  const inp = btn.parentElement.querySelector('.stepper-val');
+  const idx = [...getSteppers()].indexOf(inp);
+  const max = baremes[idx] ? baremes[idx].max : 99;
+  let val = Math.round((parseFloat(inp.value) + delta) * 2) / 2;
+  val = Math.max(0, Math.min(max, val));
+  inp.value = val;
+  updateScores();
+}
+
+function fmt(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+
+function updateScores() {
+  const steppers = [...getSteppers()];
+  const ps = {1:0,2:0,3:0,4:0};
+  steppers.forEach((inp,i) => {
+    const v = parseFloat(inp.value)||0;
+    const p = baremes[i]?.p;
+    if(p) ps[p] += v;
+  });
+  const total = ps[1]+ps[2]+ps[3]+ps[4];
+  for(let p=1;p<=4;p++) { const el=document.getElementById('sc'+p); if(el) el.textContent=fmt(ps[p]); }
+  const s = fmt(total)+' / 20';
+  document.getElementById('note-finale').textContent = s;
+  document.getElementById('fiche-note').textContent = s;
+  document.getElementById('bar-score').textContent = s;
+  const m = total>=16?{l:'Très bien 🌟',c:'mention-tbien'}:total>=12?{l:'Bien 👍',c:'mention-bien'}:total>=10?{l:'Assez bien',c:'mention-ab'}:total>=8?{l:'Passable',c:'mention-passable'}:{l:'Insuffisant',c:'mention-insuf'};
+  const mel = document.getElementById('mention-finale');
+  mel.className='nf-mention '+m.c; mel.textContent=m.l;
+}
+
+function resetEval() {
+  if(!confirm('Recommencer une nouvelle évaluation ? Les données saisies seront perdues.')) return;
+  document.getElementById('eval-screen').style.display='none';
+  document.getElementById('setup-screen').style.display='flex';
+  getSteppers().forEach(inp=>{inp.value=0;});
+  updateScores();
+}
+</script>
+</body>
+</html>
